@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f5">
+<title>RHYME NOTE</title>
+<style>
+:root{--bg:#f7f7f5;--paper:#fff;--ink:#171717;--muted:#858585;--line:#e8e8e5;--soft:#f0f0ed;--accent:#171717;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:.01em}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:760px;margin:0 auto;min-height:100dvh;padding:env(safe-area-inset-top) 18px calc(88px + env(safe-area-inset-bottom))}
+header{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{font-size:15px;font-weight:750;letter-spacing:.16em}
+.brand span{font-weight:400;color:var(--muted)}
+.header-note{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:6px;padding:16px 0 20px}
+.tab{border:0;background:transparent;color:var(--muted);padding:9px 14px;border-radius:999px;font-size:13px}
+.tab.active{background:var(--ink);color:white}
+.panel{display:none}.panel.active{display:block}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:4px 0 16px}
+h1{font-size:25px;letter-spacing:-.04em;margin:0;font-weight:700}
+.sub{font-size:12px;color:var(--muted);margin-top:6px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.label{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:9px}
+input,textarea{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-size:16px}
+input::placeholder,textarea::placeholder{color:#b5b5b1}
+.title-input{font-size:21px;font-weight:650;padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.lyrics{min-height:310px;resize:vertical;line-height:1.95;font-size:16px;padding:4px 0}
+.meta-row{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 14px;border-radius:999px;font-size:12px}
+.btn.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.btn:active,.tab:active{opacity:.7}
+.search-row{display:flex;gap:8px}
+.search-row input{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.search-row button{white-space:nowrap}
+.hint{font-size:12px;line-height:1.7;color:var(--muted);margin:10px 2px 16px}
+.results{display:flex;flex-direction:column;gap:8px}
+.result{background:white;border:1px solid var(--line);border-radius:13px;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.word{font-size:16px;font-weight:650}.reading{font-size:11px;color:var(--muted);margin-top:4px}
+.vowels{font-size:12px;letter-spacing:.14em;color:var(--muted);font-variant-numeric:tabular-nums}
+.result-right{text-align:right;flex-shrink:0}
+.small-btn{border:0;background:var(--soft);padding:7px 10px;border-radius:9px;font-size:11px;margin-top:7px}
+.empty{padding:26px 12px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:13px}
+.project{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);gap:12px}
+.project:last-child{border-bottom:0}.project-name{font-size:15px;font-weight:600}.project-meta{font-size:11px;color:var(--muted);margin-top:5px}
+.icon-btn{border:0;background:var(--soft);border-radius:10px;padding:9px 11px;color:var(--ink)}
+.footer{position:fixed;bottom:0;left:0;right:0;background:rgba(247,247,245,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom));text-align:center;font-size:10px;color:var(--muted)}
+.notice{font-size:11px;color:var(--muted);line-height:1.7;margin:14px 2px}
+.hidden{display:none!important}
+@media(min-width:650px){.app{padding-left:28px;padding-right:28px}.lyrics{min-height:420px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">RHYME <span>NOTE</span></div><div class="header-note">WRITE YOUR WORDS.</div></header>
+<nav class="tabs" aria-label="メインメニュー">
+<button class="tab active" data-tab="write">書く</button>
+<button class="tab" data-tab="rhyme">韻を探す</button>
+<button class="tab" data-tab="library">ノート</button>
+</nav>
+
+<section id="write" class="panel active">
+<div class="section-head"><div><h1>Lyrics</h1><div class="sub">言葉を残す。自分のペースで書く。</div></div></div>
+<div class="card">
+<label class="label" for="songTitle">TITLE</label>
+<input id="songTitle" class="title-input" placeholder="曲名 / アイデアの名前">
+<label class="label" for="lyrics">LYRICS</label>
+<textarea id="lyrics" class="lyrics" placeholder="ここにリリックを書く。
+
+一行ずつ、思いつくままに。"></textarea>
+<div class="meta-row"><span id="saveState">自動保存</span><span id="charCount">0 characters</span></div>
+<div class="actions">
+<button class="btn primary" id="newSong">新しいノート</button>
+<button class="btn" id="exportSong">テキストを書き出す</button>
+</div>
+</div>
+<p class="notice">入力内容はこのiPhoneのブラウザ内に自動保存されます。ブラウザのデータ消去や端末変更に備えて、定期的にテキストを書き出してください。</p>
+</section>
+
+<section id="rhyme" class="panel">
+<div class="section-head"><div><h1>Rhyme Finder</h1><div class="sub">読みを入力して、母音の響きから探す。</div></div></div>
+<div class="card">
+<label class="label" for="rhymeInput">WORD / READING</label>
+<div class="search-row"><input id="rhymeInput" placeholder="例：こどく、しょうねん"><button class="btn primary" id="searchBtn">検索</button></div>
+<div class="hint">ひらがな・カタカナで入力してください。漢字の場合は読みを入力すると正確です。</div>
+<div class="meta-row"><span>検索方式：母音の末尾一致</span><span id="targetVowels"></span></div>
+</div>
+<div class="section-head"><div><h2 style="font-size:16px;margin:0">候補</h2><div class="sub" id="resultCaption">検索すると候補が表示されます</div></div></div>
+<div id="results" class="results"><div class="empty">言葉を入力して検索してください。</div></div>
+<div class="card" style="margin-top:14px">
+<label class="label" for="customWord">MY WORD BANK</label>
+<div class="search-row"><input id="customWord" placeholder="単語, よみ（例：孤独, こどく）"><button class="btn" id="addWord">追加</button></div>
+<div class="hint">自分で見つけた言葉や、辞書にない言葉を追加できます。追加した単語も韻検索の対象になります。</div>
+</div>
+</section>
+
+<section id="library" class="panel">
+<div class="section-head"><div><h1>Notes</h1><div class="sub">書きかけの曲とアイデア。</div></div><button class="btn primary" id="createNote">＋ 新規</button></div>
+<div class="card" id="projectList"></div>
+<p class="notice">ノートはこのブラウザ内に保存されます。大切な歌詞は書き出してバックアップしてください。</p>
+</section>
+</div>
+<div class="footer">RHYME NOTE　·　LOCAL FIRST　·　YOUR WORDS, YOUR RULES</div>
+<script>
+const $=s=>document.querySelector(s);
+const KEY='rhyme-note-v1';
+const dictionary=[
+['孤独','こどく'],['記憶','きおく'],['地獄','じごく'],['希望','きぼう'],['理想','りそう'],['思想','しそう'],['昨日','きのう'],['明日','あした'],['未来','みらい'],['時代','じだい'],['期待','きたい'],['誓い','ちかい'],['痛み','いたみ'],['涙','なみだ'],['仲間','なかま'],['宝','たから'],['言葉','ことば'],['心','こころ'],['夜','よる'],['街','まち'],['光','ひかり'],['闇','やみ'],['自由','じゆう'],['理由','りゆう'],['普通','ふつう'],['苦痛','くつう'],['夢中','むちゅう'],['宇宙','うちゅう'],['自分','じぶん'],['十分','じゅうぶん'],['青春','せいしゅん'],['永遠','えいえん'],['経験','けいけん'],['原点','げんてん'],['当然','とうぜん'],['挑戦','ちょうせん'],['条件','じょうけん'],['証明','しょうめい'],['正解','せいかい'],['限界','げんかい'],['展開','てんかい'],['後悔','こうかい'],['公開','こうかい'],['崩壊','ほうかい'],['状態','じょうたい'],['存在','そんざい'],['問題','もんだい'],['将来','しょうらい'],['兄弟','きょうだい'],['絶対','ぜったい'],['失敗','しっぱい'],['いっぱい','いっぱい'],['乾杯','かんぱい'],['反対','はんたい'],['曖昧','あいまい'],['最大','さいだい'],['再会','さいかい'],['都会','とかい'],['境界','きょうかい'],['正体','しょうたい'],['本当','ほんとう'],['衝動','しょうどう'],['行動','こうどう'],['報道','ほうどう'],['孤高','ここう'],['鼓動','こどう'],['道路','どうろ'],['相当','そうとう'],['相棒','あいぼう'],['才能','さいのう'],['太陽','たいよう'],['愛情','あいじょう'],['感情','かんじょう'],['友情','ゆうじょう'],['表情','ひょうじょう'],['現状','げんじょう'],['戦場','せんじょう'],['日常','にちじょう'],['非常','ひじょう'],['純情','じゅんじょう'],['本音','ほんね'],['建前','たてまえ'],['人生','じんせい'],['先生','せんせい'],['冷静','れいせい'],['訂正','ていせい'],['形成','けいせい'],['完成','かんせい'],['反省','はんせい'],['運命','うんめい'],['文明','ぶんめい'],['証言','しょうげん'],['宣言','せんげん'],['人間','にんげん'],['原点','げんてん'],['最低','さいてい'],['安定','あんてい'],['関係','かんけい'],['完成形','かんせいけい'],['感謝','かんしゃ'],['電車','でんしゃ'],['変化','へんか'],['喧嘩','けんか'],['天下','てんか'],['結果','けっか'],['現場','げんば'],['メロディ','めろでぃ'],['ストーリー','すとーりー'],['フロウ','ふろう'],['ビート','びーと'],['ライム','らいむ'],['マイク','まいく'],['スキル','すきる'],['リアル','りある'],['スタイル','すたいる'],['プライド','ぷらいど'],['アンサー','あんさー'],['チャンス','ちゃんす'],['バース','ばーす'],['ラップ','らっぷ']
+];
+let state=load();
+let activeId=state.activeId || state.notes[0]?.id;
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.notes))return x}catch(e){};const n={id:Date.now(),title:'Untitled',lyrics:''};return {notes:[n],activeId:n.id,custom:[]}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(state));}
+function current(){return state.notes.find(n=>n.id===activeId)||state.notes[0]}
+function renderEditor(){const n=current();if(!n)return;$('#songTitle').value=n.title;$('#lyrics').value=n.lyrics;count()}
+function count(){$('#charCount').textContent=[...$('#lyrics').value].length+' characters'}
+function saveEditor(){const n=current();if(!n)return;n.title=$('#songTitle').value;n.lyrics=$('#lyrics').value;persist();count();$('#saveState').textContent='保存済み';}
+function switchTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===name));if(name==='library')renderLibrary()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('#songTitle').addEventListener('input',saveEditor);$('#lyrics').addEventListener('input',saveEditor);
+function createNote(){const n={id:Date.now()+Math.random(),title:'Untitled',lyrics:''};state.notes.unshift(n);activeId=n.id;state.activeId=activeId;persist();renderEditor();switchTab('write')}
+$('#newSong').onclick=createNote;$('#createNote').onclick=createNote;
+$('#exportSong').onclick=()=>{saveEditor();const n=current();const blob=new Blob([n.title+'\n\n'+n.lyrics],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(n.title||'lyrics')+'.txt';a.click();URL.revokeObjectURL(a.href)};
+function renderLibrary(){const box=$('#projectList');if(!state.notes.length){box.innerHTML='<div class="empty">ノートはまだありません。</div>';return}box.innerHTML='';state.notes.forEach(n=>{const row=document.createElement('div');row.className='project';const left=document.createElement('div');left.style.flex='1';const name=document.createElement('div');name.className='project-name';name.textContent=n.title||'Untitled';const meta=document.createElement('div');meta.className='project-meta';meta.textContent=(n.lyrics||'まだ歌詞がありません').slice(0,52);left.append(name,meta);const open=document.createElement('button');open.className='btn';open.textContent='開く';open.onclick=()=>{activeId=n.id;state.activeId=n.id;persist();renderEditor();switchTab('write')};const del=document.createElement('button');del.className='icon-btn';del.textContent='削除';del.onclick=()=>{if(confirm('このノートを削除しますか？')){state.notes=state.notes.filter(x=>x.id!==n.id);if(!state.notes.length){const fresh={id:Date.now(),title:'Untitled',lyrics:''};state.notes=[fresh]}activeId=state.notes[0].id;state.activeId=activeId;persist();renderLibrary();renderEditor()}};row.append(left,open,del);box.append(row)})}
+function toHira(s){return s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/ヷ/g,'わ').replace(/ヺ/g,'を').replace(/[ーｰ]/g,'ー').replace(/[^\u3040-\u309fー]/g,'')}
+const vowelMap={あ:'a',か:'a',さ:'a',た:'a',な:'a',は:'a',ま:'a',や:'a',ら:'a',わ:'a',が:'a',ざ:'a',だ:'a',ば:'a',ぱ:'a',ぁ:'a',
+い:'i',き:'i',し:'i',ち:'i',に:'i',ひ:'i',み:'i',り:'i',ぎ:'i',じ:'i',ぢ:'i',び:'i',ぴ:'i',ぃ:'i',
+う:'u',く:'u',す:'u',つ:'u',ぬ:'u',ふ:'u',む:'u',ゆ:'u',る:'u',ぐ:'u',ず:'u',づ:'u',ぶ:'u',ぷ:'u',ぅ:'u',
+え:'e',け:'e',せ:'e',て:'e',ね:'e',へ:'e',め:'e',れ:'e',げ:'e',ぜ:'e',で:'e',べ:'e',ぺ:'e',ぇ:'e',
+お:'o',こ:'o',そ:'o',と:'o',の:'o',ほ:'o',も:'o',よ:'o',ろ:'o',を:'o',ご:'o',ぞ:'o',ど:'o',ぼ:'o',ぽ:'o',ぉ:'o'};
+function vowels(reading){const s=toHira(reading);let out='';for(const ch of s){if(ch==='ー'){out+=out.slice(-1);continue}if(ch==='っ'||ch==='ん')continue;const v=vowelMap[ch];if(v)out+=v;}return out}
+function suffixScore(a,b){let i=a.length-1,j=b.length-1,n=0;while(i>=0&&j>=0&&a[i]===b[j]){n++;i--;j--}return n}
+function search(){const raw=$('#rhymeInput').value.trim();const target=vowels(raw);$('#targetVowels').textContent=target?target.toUpperCase():'';const out=$('#results');out.innerHTML='';if(!target){out.innerHTML='<div class="empty">読みを入力してください。</div>';return}
+const all=[...dictionary,...state.custom];const seen=new Set();const matches=all.map(([word,reading])=>({word,reading,v:vowels(reading)})).filter(x=>{if(!x.v||seen.has(x.word+'|'+x.reading))return false;seen.add(x.word+'|'+x.reading);return x.word!==raw}).map(x=>({...x,score:suffixScore(target,x.v)})).filter(x=>x.score>=Math.min(2,target.length)).sort((a,b)=>b.score-a.score||Math.abs(a.v.length-target.length)-Math.abs(b.v.length-target.length));
+$('#resultCaption').textContent=`「${raw}」の母音：${target.toUpperCase()} ／ ${matches.length}件`;
+if(!matches.length){out.innerHTML='<div class="empty">一致する候補がありません。MY WORD BANKに言葉を追加できます。</div>';return}
+matches.slice(0,60).forEach(m=>{const el=document.createElement('div');el.className='result';const l=document.createElement('div');const w=document.createElement('div');w.className='word';w.textContent=m.word;const r=document.createElement('div');r.className='reading';r.textContent=m.reading;l.append(w,r);const rr=document.createElement('div');rr.className='result-right';const v=document.createElement('div');v.className='vowels';v.textContent=m.v.toUpperCase();const add=document.createElement('button');add.className='small-btn';add.textContent='歌詞にコピー';add.onclick=()=>{const ta=$('#lyrics');ta.value+=(ta.value&&!ta.value.endsWith('\n')?'\n':'')+m.word;saveEditor();};rr.append(v,add);el.append(l,rr);out.append(el)})}
+$('#searchBtn').onclick=search;$('#rhymeInput').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+$('#addWord').onclick=()=>{const val=$('#customWord').value.trim();if(!val){return}const parts=val.split(/[、,，]/).map(x=>x.trim());if(parts.length<2||!parts[0]||!parts[1]){alert('「単語, よみ」の形式で入力してください。');return}if(!vowels(parts[1])){alert('読みをひらがな・カタカナで入力してください。');return}state.custom.unshift([parts[0],parts[1]]);persist();$('#customWord').value='';alert('単語を追加しました。検索すると候補に表示されます。')};
+renderEditor();persist();
+</script>
+</body></html>
